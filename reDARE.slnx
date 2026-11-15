@@ -1,0 +1,8 @@
+<Solution>
+  <Configurations>
+    <Platform Name="x64" />
+    <Platform Name="x86" />
+  </Configurations>
+  <Project Path="reDARE/reDARE.vcxproj" Id="7c1f9a20-3d64-4a7e-9d1b-6f0c2e54b8a1" />
+  <Project Path="reDAREcli/reDARE-cli.vcxproj" Id="5a46d03b-ab0c-4d6d-aa75-4ed3903d9c10" />
+</Solution>

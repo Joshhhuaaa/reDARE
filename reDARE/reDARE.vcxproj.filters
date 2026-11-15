@@ -1,0 +1,165 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Project ToolsVersion="4.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <ItemGroup>
+    <Filter Include="Source Files">
+      <UniqueIdentifier>{4FC737F1-C7A5-4376-A066-2A32D752A2FF}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Header Files">
+      <UniqueIdentifier>{93995380-89BD-4b04-88EB-625FBE52EBFB}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="reDARE core">
+      <UniqueIdentifier>{2b7f1c04-9a33-4f18-8c0e-51d6a0b7e341}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Dear ImGui">
+      <UniqueIdentifier>{6d90a52f-1c47-4d8b-b0a2-9e3f5c81d720}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Resource Files">
+      <UniqueIdentifier>{67DA6AB6-F800-4c08-8B7A-83BB121AAD01}</UniqueIdentifier>
+      <Extensions>rc;ico;cur;bmp;dlg;rc2;rct;bin;rgs;gif;jpg;jpeg;jpe;resx;tiff;tif;png;wav</Extensions>
+    </Filter>
+    <Filter Include="Third party">
+      <UniqueIdentifier>{8f4e2b16-77c9-4a35-9e48-3a10d6cb2f95}</UniqueIdentifier>
+    </Filter>
+  </ItemGroup>
+  <ItemGroup>
+    <ClCompile Include="main.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="browser.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="stb_vorbis.c">
+      <Filter>Third party</Filter>
+    </ClCompile>
+    <ClCompile Include="imnodes.cpp">
+      <Filter>Third party</Filter>
+    </ClCompile>
+    <ClCompile Include="..\reDAREcli\codec3.c">
+      <Filter>reDARE core</Filter>
+    </ClCompile>
+    <ClCompile Include="..\reDAREcli\codec8.c">
+      <Filter>reDARE core</Filter>
+    </ClCompile>
+    <ClCompile Include="..\reDAREcli\dare.c">
+      <Filter>reDARE core</Filter>
+    </ClCompile>
+    <ClCompile Include="..\reDAREcli\extract.c">
+      <Filter>reDARE core</Filter>
+    </ClCompile>
+    <ClCompile Include="..\reDAREcli\umd.c">
+      <Filter>reDARE core</Filter>
+    </ClCompile>
+    <ClCompile Include="..\reDAREcli\check_ct.c">
+      <Filter>reDARE core</Filter>
+    </ClCompile>
+    <ClCompile Include="..\reDAREcli\maps.c">
+      <Filter>reDARE core</Filter>
+    </ClCompile>
+    <ClCompile Include="..\reDAREcli\model.c">
+      <Filter>reDARE core</Filter>
+    </ClCompile>
+    <ClCompile Include="..\reDAREcli\ops.c">
+      <Filter>reDARE core</Filter>
+    </ClCompile>
+    <ClCompile Include="..\reDAREcli\ops_donor.c">
+      <Filter>reDARE core</Filter>
+    </ClCompile>
+    <ClCompile Include="..\reDAREcli\ops_entity.c">
+      <Filter>reDARE core</Filter>
+    </ClCompile>
+    <ClCompile Include="..\reDAREcli\ops_theme.c">
+      <Filter>reDARE core</Filter>
+    </ClCompile>
+    <ClCompile Include="..\reDAREcli\ops_ct.c">
+      <Filter>reDARE core</Filter>
+    </ClCompile>
+    <ClCompile Include="..\reDAREcli\ops_voice.c">
+      <Filter>reDARE core</Filter>
+    </ClCompile>
+    <ClCompile Include="..\reDAREcli\proj.c">
+      <Filter>reDARE core</Filter>
+    </ClCompile>
+    <ClCompile Include="..\reDAREcli\scda.c">
+      <Filter>reDARE core</Filter>
+    </ClCompile>
+    <ClCompile Include="..\reDAREcli\sqlite3.c">
+      <Filter>reDARE core</Filter>
+    </ClCompile>
+    <ClCompile Include="..\reDAREcli\stream.c">
+      <Filter>reDARE core</Filter>
+    </ClCompile>
+    <ClCompile Include="..\reDAREcli\tree.c">
+      <Filter>reDARE core</Filter>
+    </ClCompile>
+    <ClCompile Include="..\reDAREcli\uax.c">
+      <Filter>reDARE core</Filter>
+    </ClCompile>
+    <ClCompile Include="..\reDAREcli\vag.c">
+      <Filter>reDARE core</Filter>
+    </ClCompile>
+    <ClCompile Include="..\reDAREcli\view.c">
+      <Filter>reDARE core</Filter>
+    </ClCompile>
+    <ClCompile Include="..\reDAREcli\voice.c">
+      <Filter>reDARE core</Filter>
+    </ClCompile>
+    <ClCompile Include="$(ImGuiDir)\imgui.cpp">
+      <Filter>Dear ImGui</Filter>
+    </ClCompile>
+    <ClCompile Include="$(ImGuiDir)\imgui_draw.cpp">
+      <Filter>Dear ImGui</Filter>
+    </ClCompile>
+    <ClCompile Include="$(ImGuiDir)\imgui_tables.cpp">
+      <Filter>Dear ImGui</Filter>
+    </ClCompile>
+    <ClCompile Include="$(ImGuiDir)\imgui_widgets.cpp">
+      <Filter>Dear ImGui</Filter>
+    </ClCompile>
+    <ClCompile Include="$(ImGuiDir)\backends\imgui_impl_win32.cpp">
+      <Filter>Dear ImGui</Filter>
+    </ClCompile>
+    <ClCompile Include="$(ImGuiDir)\backends\imgui_impl_dx11.cpp">
+      <Filter>Dear ImGui</Filter>
+    </ClCompile>
+  </ItemGroup>
+  <ItemGroup>
+    <ResourceCompile Include="reDAREgui.rc">
+      <Filter>Resource Files</Filter>
+    </ResourceCompile>
+  </ItemGroup>
+  <ItemGroup>
+    <ClInclude Include="audio_ring.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="browser.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="..\reDAREcli\dare.h">
+      <Filter>reDARE core</Filter>
+    </ClInclude>
+    <ClInclude Include="..\reDAREcli\model.h">
+      <Filter>reDARE core</Filter>
+    </ClInclude>
+    <ClInclude Include="..\reDAREcli\proj.h">
+      <Filter>reDARE core</Filter>
+    </ClInclude>
+    <ClInclude Include="..\reDAREcli\view.h">
+      <Filter>reDARE core</Filter>
+    </ClInclude>
+    <ClInclude Include="..\reDAREcli\ops.h">
+      <Filter>reDARE core</Filter>
+    </ClInclude>
+    <ClInclude Include="..\reDAREcli\ops_int.h">
+      <Filter>reDARE core</Filter>
+    </ClInclude>
+    <ClInclude Include="..\reDAREcli\sqlite3.h">
+      <Filter>reDARE core</Filter>
+    </ClInclude>
+    <ClInclude Include="imnodes.h">
+      <Filter>Third party</Filter>
+    </ClInclude>
+    <ClInclude Include="imnodes_internal.h">
+      <Filter>Third party</Filter>
+    </ClInclude>
+  </ItemGroup>
+</Project>

@@ -1,0 +1,133 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Project DefaultTargets="Build" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <ItemGroup Label="ProjectConfigurations">
+    <ProjectConfiguration Include="Debug|Win32">
+      <Configuration>Debug</Configuration>
+      <Platform>Win32</Platform>
+    </ProjectConfiguration>
+    <ProjectConfiguration Include="Release|Win32">
+      <Configuration>Release</Configuration>
+      <Platform>Win32</Platform>
+    </ProjectConfiguration>
+    <ProjectConfiguration Include="Debug|x64">
+      <Configuration>Debug</Configuration>
+      <Platform>x64</Platform>
+    </ProjectConfiguration>
+    <ProjectConfiguration Include="Release|x64">
+      <Configuration>Release</Configuration>
+      <Platform>x64</Platform>
+    </ProjectConfiguration>
+  </ItemGroup>
+  <PropertyGroup Label="Globals">
+    <VCProjectVersion>17.0</VCProjectVersion>
+    <Keyword>Win32Proj</Keyword>
+    <ProjectGuid>{5a46d03b-ab0c-4d6d-aa75-4ed3903d9c10}</ProjectGuid>
+    <RootNamespace>reDARE-cli</RootNamespace>
+    <!-- "10.0" = newest Windows SDK installed. If VS prompts, use Project > Retarget. -->
+    <WindowsTargetPlatformVersion>10.0</WindowsTargetPlatformVersion>
+  </PropertyGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.Default.props" />
+  <PropertyGroup Condition="'$(Configuration)'=='Debug'" Label="Configuration">
+    <ConfigurationType>Application</ConfigurationType>
+    <UseDebugLibraries>true</UseDebugLibraries>
+    <PlatformToolset>v145</PlatformToolset>
+    <CharacterSet>Unicode</CharacterSet>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)'=='Release'" Label="Configuration">
+    <ConfigurationType>Application</ConfigurationType>
+    <UseDebugLibraries>false</UseDebugLibraries>
+    <PlatformToolset>v145</PlatformToolset>
+    <WholeProgramOptimization>true</WholeProgramOptimization>
+    <CharacterSet>Unicode</CharacterSet>
+  </PropertyGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.props" />
+  <ImportGroup Label="PropertySheets">
+    <Import Project="$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props" Condition="exists('$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props')" Label="LocalAppDataPlatform" />
+  </ImportGroup>
+  <PropertyGroup>
+    <TargetName>reDARE-cli</TargetName>
+  </PropertyGroup>
+  <!-- shared compiler/linker settings (all configs) -->
+  <ItemDefinitionGroup>
+    <ClCompile>
+      <!-- the tree is C; compile as C and silence the CRT secure-/POSIX-name C4996 deprecations
+           (snprintf, _strdup, _mkdir, ...) so /sdl does not promote them to errors. gcc never
+           raised these, so this just matches build.sh's behaviour. -->
+      <CompileAs>CompileAsC</CompileAs>
+      <LanguageStandard_C>stdc17</LanguageStandard_C>
+      <PreprocessorDefinitions>_CRT_SECURE_NO_WARNINGS;_CRT_NONSTDC_NO_DEPRECATE;WIN32_LEAN_AND_MEAN;_CONSOLE;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <WarningLevel>Level3</WarningLevel>
+      <SDLCheck>true</SDLCheck>
+      <ConformanceMode>true</ConformanceMode>
+      <MultiProcessorCompilation>true</MultiProcessorCompilation>
+    </ClCompile>
+    <Link>
+      <SubSystem>Console</SubSystem>
+      <GenerateDebugInformation>true</GenerateDebugInformation>
+    </Link>
+  </ItemDefinitionGroup>
+  <ItemDefinitionGroup Condition="'$(Configuration)'=='Debug'">
+    <ClCompile>
+      <PreprocessorDefinitions>_DEBUG;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <Optimization>Disabled</Optimization>
+      <RuntimeLibrary>MultiThreadedDebug</RuntimeLibrary>
+    </ClCompile>
+  </ItemDefinitionGroup>
+  <ItemDefinitionGroup Condition="'$(Configuration)'=='Release'">
+    <ClCompile>
+      <PreprocessorDefinitions>NDEBUG;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <Optimization>MaxSpeed</Optimization>
+      <FunctionLevelLinking>true</FunctionLevelLinking>
+      <IntrinsicFunctions>true</IntrinsicFunctions>
+      <!-- static CRT => the resulting reDARE.exe runs with no VC++ redistributable installed -->
+      <RuntimeLibrary>MultiThreaded</RuntimeLibrary>
+    </ClCompile>
+    <Link>
+      <EnableCOMDATFolding>true</EnableCOMDATFolding>
+      <OptimizeReferences>true</OptimizeReferences>
+    </Link>
+  </ItemDefinitionGroup>
+  <!-- files: every core source (notes/proj_gate.py checks the list) -->
+  <ItemGroup>
+    <ClCompile Include="codec3.c" />
+    <ClCompile Include="codec8.c" />
+    <ClCompile Include="dare.c" />
+    <ClCompile Include="extract.c" />
+    <ClCompile Include="main.c" />
+    <ClCompile Include="umd.c" />
+    <ClCompile Include="check_ct.c" />
+    <ClCompile Include="maps.c" />
+    <ClCompile Include="model.c" />
+    <ClCompile Include="ops.c" />
+    <ClCompile Include="ops_donor.c" />
+    <ClCompile Include="ops_entity.c" />
+    <ClCompile Include="ops_theme.c" />
+    <ClCompile Include="ops_ct.c" />
+    <ClCompile Include="ops_voice.c" />
+    <ClCompile Include="proj.c" />
+    <ClCompile Include="scda.c" />
+    <ClCompile Include="sqlite3.c">
+      <!-- vendored upstream amalgamation: compiled as shipped, with the two options a file
+           format needs (no extension loading, no double-quoted string literals) -->
+      <SDLCheck>false</SDLCheck>
+      <WarningLevel>TurnOffAllWarnings</WarningLevel>
+      <PreprocessorDefinitions>SQLITE_OMIT_LOAD_EXTENSION;SQLITE_DQS=0;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+    </ClCompile>
+    <ClCompile Include="stream.c" />
+    <ClCompile Include="tree.c" />
+    <ClCompile Include="uax.c" />
+    <ClCompile Include="vag.c" />
+    <ClCompile Include="view.c" />
+    <ClCompile Include="voice.c" />
+  </ItemGroup>
+  <ItemGroup>
+    <ClInclude Include="dare.h" />
+    <ClInclude Include="model.h" />
+    <ClInclude Include="proj.h" />
+    <ClInclude Include="view.h" />
+    <ClInclude Include="ops.h" />
+    <ClInclude Include="ops_int.h" />
+    <ClInclude Include="sqlite3.h" />
+  </ItemGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
+</Project>

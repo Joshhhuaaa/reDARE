@@ -1,0 +1,171 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Project DefaultTargets="Build" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <ItemGroup Label="ProjectConfigurations">
+    <ProjectConfiguration Include="Debug|Win32">
+      <Configuration>Debug</Configuration>
+      <Platform>Win32</Platform>
+    </ProjectConfiguration>
+    <ProjectConfiguration Include="Release|Win32">
+      <Configuration>Release</Configuration>
+      <Platform>Win32</Platform>
+    </ProjectConfiguration>
+    <ProjectConfiguration Include="Debug|x64">
+      <Configuration>Debug</Configuration>
+      <Platform>x64</Platform>
+    </ProjectConfiguration>
+    <ProjectConfiguration Include="Release|x64">
+      <Configuration>Release</Configuration>
+      <Platform>x64</Platform>
+    </ProjectConfiguration>
+  </ItemGroup>
+  <PropertyGroup Label="Globals">
+    <VCProjectVersion>17.0</VCProjectVersion>
+    <Keyword>Win32Proj</Keyword>
+    <ProjectGuid>{7c1f9a20-3d64-4a7e-9d1b-6f0c2e54b8a1}</ProjectGuid>
+    <RootNamespace>reDARE</RootNamespace>
+    <WindowsTargetPlatformVersion>10.0</WindowsTargetPlatformVersion>
+  </PropertyGroup>
+  <!-- Dear ImGui is a sibling clone, referenced in place; override in Directory.Build.local.props
+       if yours lives elsewhere. Nothing is vendored into this repo. -->
+  <PropertyGroup>
+    <ImGuiDir Condition="'$(ImGuiDir)'==''">$(SolutionDir)..\imgui</ImGuiDir>
+  </PropertyGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.Default.props" />
+  <PropertyGroup Condition="'$(Configuration)'=='Debug'" Label="Configuration">
+    <ConfigurationType>Application</ConfigurationType>
+    <UseDebugLibraries>true</UseDebugLibraries>
+    <PlatformToolset>v145</PlatformToolset>
+    <CharacterSet>Unicode</CharacterSet>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)'=='Release'" Label="Configuration">
+    <ConfigurationType>Application</ConfigurationType>
+    <UseDebugLibraries>false</UseDebugLibraries>
+    <PlatformToolset>v145</PlatformToolset>
+    <WholeProgramOptimization>true</WholeProgramOptimization>
+    <CharacterSet>Unicode</CharacterSet>
+  </PropertyGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.props" />
+  <ImportGroup Label="PropertySheets">
+    <Import Project="$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props" Condition="exists('$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props')" Label="LocalAppDataPlatform" />
+  </ImportGroup>
+  <PropertyGroup>
+    <TargetName>reDARE</TargetName>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">
+    <OutDir>E:\Games\SCCT\Development\System\</OutDir>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|x64'">
+    <OutDir>E:\Games\SCCT\Development\System\</OutDir>
+  </PropertyGroup>
+  <ItemDefinitionGroup>
+    <ClCompile>
+      <!-- CompileAsDefault, not CompileAsC: the core is .c and compiles as C17, the two GUI
+           translation units and Dear ImGui are .cpp. dare.h carries its own extern "C". -->
+      <CompileAs>Default</CompileAs>
+      <LanguageStandard_C>stdc17</LanguageStandard_C>
+      <LanguageStandard>stdcpp17</LanguageStandard>
+      <AdditionalIncludeDirectories>$(ProjectDir);$(ProjectDir)..\reDAREcli;$(ImGuiDir);$(ImGuiDir)\backends;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <PreprocessorDefinitions>_CRT_SECURE_NO_WARNINGS;_CRT_NONSTDC_NO_DEPRECATE;WIN32_LEAN_AND_MEAN;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <AdditionalOptions>/utf-8 %(AdditionalOptions)</AdditionalOptions>
+      <WarningLevel>Level3</WarningLevel>
+      <SDLCheck>true</SDLCheck>
+      <ConformanceMode>true</ConformanceMode>
+      <MultiProcessorCompilation>true</MultiProcessorCompilation>
+    </ClCompile>
+    <Link>
+      <!-- windowed, but entered through main() so it still gets a normal argv (a container path
+           on the command line opens it); d3d11/dxgi/comdlg32 all ship with Windows -->
+      <SubSystem>Windows</SubSystem>
+      <EntryPointSymbol>mainCRTStartup</EntryPointSymbol>
+      <AdditionalDependencies>d3d11.lib;dxgi.lib;comdlg32.lib;winmm.lib;shell32.lib;ole32.lib;uuid.lib;%(AdditionalDependencies)</AdditionalDependencies>
+      <GenerateDebugInformation>true</GenerateDebugInformation>
+    </Link>
+  </ItemDefinitionGroup>
+  <ItemDefinitionGroup Condition="'$(Configuration)'=='Debug'">
+    <ClCompile>
+      <PreprocessorDefinitions>_DEBUG;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <Optimization>Disabled</Optimization>
+      <RuntimeLibrary>MultiThreadedDebug</RuntimeLibrary>
+    </ClCompile>
+  </ItemDefinitionGroup>
+  <ItemDefinitionGroup Condition="'$(Configuration)'=='Release'">
+    <ClCompile>
+      <PreprocessorDefinitions>NDEBUG;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <Optimization>MaxSpeed</Optimization>
+      <FunctionLevelLinking>true</FunctionLevelLinking>
+      <IntrinsicFunctions>true</IntrinsicFunctions>
+      <!-- static CRT, same as reDARE.exe: no VC++ redistributable needed -->
+      <RuntimeLibrary>MultiThreaded</RuntimeLibrary>
+    </ClCompile>
+    <Link>
+      <EnableCOMDATFolding>true</EnableCOMDATFolding>
+      <OptimizeReferences>true</OptimizeReferences>
+    </Link>
+  </ItemDefinitionGroup>
+  <ItemGroup>
+    <ClCompile Include="main.cpp" />
+    <ClCompile Include="browser.cpp" />
+    <ClCompile Include="imnodes.cpp">
+      <SDLCheck>false</SDLCheck>
+      <WarningLevel>Level1</WarningLevel>
+    </ClCompile>
+    <!-- vendored upstream, kept byte-for-byte: /sdl and W3 flag its casts and CRT names -->
+    <ClCompile Include="stb_vorbis.c">
+      <SDLCheck>false</SDLCheck>
+      <WarningLevel>Level1</WarningLevel>
+      <DisableSpecificWarnings>4244;4245;4457;4701;4706;4996</DisableSpecificWarnings>
+    </ClCompile>
+    <ClCompile Include="..\reDAREcli\codec3.c" />
+    <ClCompile Include="..\reDAREcli\codec8.c" />
+    <ClCompile Include="..\reDAREcli\dare.c" />
+    <ClCompile Include="..\reDAREcli\extract.c" />
+    <ClCompile Include="..\reDAREcli\umd.c" />
+    <ClCompile Include="..\reDAREcli\check_ct.c" />
+    <ClCompile Include="..\reDAREcli\maps.c" />
+    <ClCompile Include="..\reDAREcli\model.c" />
+    <ClCompile Include="..\reDAREcli\ops.c" />
+    <ClCompile Include="..\reDAREcli\ops_donor.c" />
+    <ClCompile Include="..\reDAREcli\ops_entity.c" />
+    <ClCompile Include="..\reDAREcli\ops_theme.c" />
+    <ClCompile Include="..\reDAREcli\ops_ct.c" />
+    <ClCompile Include="..\reDAREcli\ops_voice.c" />
+    <ClCompile Include="..\reDAREcli\proj.c" />
+    <ClCompile Include="..\reDAREcli\scda.c" />
+    <ClCompile Include="..\reDAREcli\sqlite3.c">
+      <!-- vendored upstream amalgamation: compiled as shipped, with the two options a file
+           format needs (no extension loading, no double-quoted string literals) -->
+      <SDLCheck>false</SDLCheck>
+      <WarningLevel>TurnOffAllWarnings</WarningLevel>
+      <PreprocessorDefinitions>SQLITE_OMIT_LOAD_EXTENSION;SQLITE_DQS=0;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+    </ClCompile>
+    <ClCompile Include="..\reDAREcli\stream.c" />
+    <ClCompile Include="..\reDAREcli\tree.c" />
+    <ClCompile Include="..\reDAREcli\uax.c" />
+    <ClCompile Include="..\reDAREcli\vag.c" />
+    <ClCompile Include="..\reDAREcli\view.c" />
+    <ClCompile Include="..\reDAREcli\voice.c" />
+    <ClCompile Include="$(ImGuiDir)\imgui.cpp" />
+    <ClCompile Include="$(ImGuiDir)\imgui_draw.cpp" />
+    <ClCompile Include="$(ImGuiDir)\imgui_tables.cpp" />
+    <ClCompile Include="$(ImGuiDir)\imgui_widgets.cpp" />
+    <ClCompile Include="$(ImGuiDir)\backends\imgui_impl_win32.cpp" />
+    <ClCompile Include="$(ImGuiDir)\backends\imgui_impl_dx11.cpp" />
+  </ItemGroup>
+  <ItemGroup>
+    <ResourceCompile Include="reDAREgui.rc" />
+  </ItemGroup>
+  <ItemGroup>
+    <ClInclude Include="browser.h" />
+    <ClInclude Include="audio_ring.h" />
+    <ClInclude Include="imnodes.h" />
+    <ClInclude Include="imnodes_internal.h" />
+    <ClInclude Include="..\reDAREcli\dare.h" />
+    <ClInclude Include="..\reDAREcli\model.h" />
+    <ClInclude Include="..\reDAREcli\proj.h" />
+    <ClInclude Include="..\reDAREcli\view.h" />
+    <ClInclude Include="..\reDAREcli\ops.h" />
+    <ClInclude Include="..\reDAREcli\ops_int.h" />
+    <ClInclude Include="..\reDAREcli\sqlite3.h" />
+  </ItemGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
+</Project>

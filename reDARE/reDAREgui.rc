@@ -1,0 +1,3 @@
+// reDAREgui resources. icon.ico sits at the repo root so reDARE.exe can share it.
+#define IDI_REDARE 101
+IDI_REDARE ICON "..\\icon.ico"

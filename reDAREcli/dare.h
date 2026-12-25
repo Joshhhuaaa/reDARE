@@ -267,7 +267,7 @@ void        dare_umd_overlay_dir(const char *umd, char *out, size_t cap);
 const char* dare_umd_error(void);
 
 /* .uax packages (uax.c): every export is a `Sound` ([props][u32 DARE id][u32 hasLipsync][FString
- * lipsync]); new exports clone an existing entry. Save sets the replaced file aside as <name>.bak. */
+ * lipsync]); new exports clone an existing entry. The first save sets the replaced file aside as <name>.bak. */
 typedef struct DareUaxPkg DareUaxPkg;
 DareUaxPkg* dare_uaxpkg_open(const char *path);
 /* 1 when writing it back unchanged reproduces the file byte for byte -- the condition for saving it */

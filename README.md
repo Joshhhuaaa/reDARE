@@ -54,7 +54,7 @@ When you're done, go to `File` > `Export...` to write the container. reDARE chec
 ### Saving and Backups
 - Projects (`.redare`) hold your edits and a copy of the container they started from.
 - Exporting only replaces the target container once the new file is complete, so a failed export never leaves a broken container behind.
-- `.uax` packages are edited in place. The previous file is kept as a `.bak` (then `.bak.2`, `.bak.3`, and so on), and no backup is ever overwritten.
+- `.uax` packages are edited in place. The first time reDARE edits a package, it saves the original as a `.bak`. Subsequent saves don't make another backup.
 
 > [!WARNING]
 > The Unreal Editor keeps any package it has loaded in memory. Restart the editor after reDARE changes a `.uax` it has open.

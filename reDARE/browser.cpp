@@ -4666,7 +4666,7 @@ static void unused_names_draw(void)
             for (int i = 0; i < g_un_n; i++) ImGui::TextUnformatted(g_un_names[i]);
             ImGui::EndChild();
         }
-        text_colored_wrapped(COL_WARN, "They are deleted from the .uax (the previous file is kept as .bak). A map that still uses one loses that sound. Restart UnrealEd afterwards.");
+        text_colored_wrapped(COL_WARN, "They are deleted from the .uax (only the package as it was before reDARE first changed it is kept, as .bak). A map that still uses one loses that sound. Restart UnrealEd afterwards.");
     }
     if (dlg_buttons(g_un_n ? "Delete Names" : "Close", true, g_un_n ? "Cancel" : NULL)) {
         if (!g_un_n) ImGui::CloseCurrentPopup();

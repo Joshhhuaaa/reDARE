@@ -51,12 +51,6 @@
   <PropertyGroup>
     <TargetName>reDARE</TargetName>
   </PropertyGroup>
-  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">
-    <OutDir>E:\Games\SCCT\Development\System\</OutDir>
-  </PropertyGroup>
-  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|x64'">
-    <OutDir>E:\Games\SCCT\Development\System\</OutDir>
-  </PropertyGroup>
   <ItemDefinitionGroup>
     <ClCompile>
       <!-- CompileAsDefault, not CompileAsC: the core is .c and compiles as C17, the two GUI

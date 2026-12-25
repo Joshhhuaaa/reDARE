@@ -253,6 +253,8 @@ uint32_t dm_elem_target(const DmBank *b, const DmRes *owner, int k, int *fix){
     return 0;
 }
 static int value_off(uint32_t et){ return et==10||et==8? 4 : et==12? 28 : -1; }
+/* a Theme's length (+0x24, what the engine reports as its duration) is the sum of its parts' */
+static void theme_len(DmRes *owner, const DmNode *x){ uint32_t s=0; for(uint32_t o=0;o+x->stride<=x->n;o+=x->stride) s+=rd32(x->bytes,o+28); wr32(owner->rec,0x24,s); }
 int dm_elem_insert(DmBank *b, DmRes *owner, int k, const uint8_t *bytes, uint32_t uid){
     if(b->ct) return ct_elem_insert(b,owner,k,bytes,uid,0);
     DmNode *x=dm_node_of(b,owner); if(!x || !x->stride) return 1;
@@ -265,7 +267,7 @@ int dm_elem_insert(DmBank *b, DmRes *owner, int k, const uint8_t *bytes, uint32_
     node_word(x,at,DM_W_RES,uid,0,rd32(bytes,0)&0xC0000000u);
     qsort(x->w,(size_t)x->nw,sizeof(DmWord),cmp_word);
     /* a Theme's outro is an offset into its own parts */
-    if(x->et==12){ uint32_t ro=rd32(owner->rec,0x30); if(ro!=0xFFFFFFFFu && ro>=at) wr32(owner->rec,0x30,ro+st); }
+    if(x->et==12){ uint32_t ro=rd32(owner->rec,0x30); if(ro!=0xFFFFFFFFu && ro>=at) wr32(owner->rec,0x30,ro+st); theme_len(owner,x); }
     return 0;
 }
 int dm_elem_remove(DmBank *b, DmRes *owner, int k){
@@ -276,7 +278,7 @@ int dm_elem_remove(DmBank *b, DmRes *owner, int k){
     uint32_t at=(uint32_t)k*st;
     memmove(x->bytes+at,x->bytes+at+st,x->n-at-st); x->n-=st;
     int o=0; for(int w=0;w<x->nw;w++){ if(x->w[w].off>=at && x->w[w].off<at+st) continue; DmWord t=x->w[w]; if(t.off>=at+st) t.off-=st; x->w[o++]=t; } x->nw=o;
-    if(x->et==12){ uint32_t ro=rd32(owner->rec,0x30); if(ro!=0xFFFFFFFFu && ro>at) wr32(owner->rec,0x30,ro-st); }
+    if(x->et==12){ uint32_t ro=rd32(owner->rec,0x30); if(ro!=0xFFFFFFFFu && ro>at) wr32(owner->rec,0x30,ro-st); theme_len(owner,x); }
     return 0;
 }
 int dm_elem_set_value(DmBank *b, DmRes *owner, int k, uint32_t value){
@@ -284,7 +286,9 @@ int dm_elem_set_value(DmBank *b, DmRes *owner, int k, uint32_t value){
     DmNode *x=dm_node_of(b,owner); if(!x || !x->stride) return 1;
     int vo=value_off(x->et); if(vo<0) return 1;
     if(k<0||(uint32_t)k>=x->n/x->stride) return 1;
-    wr32(x->bytes,(size_t)k*x->stride+(size_t)vo,value); return 0;
+    wr32(x->bytes,(size_t)k*x->stride+(size_t)vo,value);
+    if(x->et==12) theme_len(owner,x);
+    return 0;
 }
 
 const uint8_t* dm_kv_get(const DmKVs *k, const char *key, uint32_t *n){

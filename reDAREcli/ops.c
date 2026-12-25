@@ -1376,6 +1376,7 @@ int op_mint_map(const char *name, int lm0, int fix, int ct, const char *dir, cha
         snprintf(out,(size_t)cap,"%s%cMAPS.LM0",eng,sep); }
     else snprintf(out,(size_t)cap,"%s%cMAPS.SM0",dir,sep);
     { FILE *f=fopen(out,"rb"); if(f){ fclose(f); return op_fail("%s already exists -- the mint does not overwrite a container",out); } }
+    { char pj[1400]; snprintf(pj,sizeof pj,"%s.redare",out); FILE *f=fopen(pj,"rb"); if(f){ fclose(f); return op_fail("%s already exists -- open that project and export it to write the container",pj); } }
     if(!lm0 && fix){
         snprintf(master,sizeof master,"%s%c..%cMAPS.SM0",dir,sep,sep);
         FILE *f=fopen(master,"rb"); if(!f) return op_fail("no MAPS.SM0 one folder up to copy the Map Fix from: use <install>\\Sounds\\<Map>, or clear Map Fix");

@@ -3897,7 +3897,7 @@ static void donor_draw(void)
     ImGui::EndPopup();
 }
 
-/* audit: the donor bank's Play / Stop events this bank lacks, by package; Add imports the selection with its closures */
+/* audit: the donor bank's Play / Stop / StopGo events this bank lacks, by package; Add imports the selection with its closures */
 static ImVector<DareAuditItem2> g_au; static ImVector<char> g_au_sel; static int g_au_total = 0; static char g_au_filter[64];
 static void audit_refresh(void)
 {
@@ -3955,7 +3955,7 @@ static void audit_draw(void)
             }
             ImGui::PushID(1000000 + i); ImGui::Indent(24.0f);
             bool v = g_au_sel[i] != 0;
-            char lab[300]; snprintf(lab, sizeof lab, "%s%s%s%s", a.event[0] ? a.event : "-", a.count == 2 ? "  (Stop)" : "", a.kind[0] ? "  plays a " : "", a.kind);
+            char lab[300]; snprintf(lab, sizeof lab, "%s%s%s%s", a.event[0] ? a.event : "-", dn_kind_tag((uint32_t)a.count), a.kind[0] ? "  plays a " : "", a.kind);
             if (ImGui::Checkbox(lab, &v)) g_au_sel[i] = v ? 1 : 0;
             if (ImGui::IsItemHovered()) ImGui::SetTooltip("0x%08x", a.id);
             ImGui::Unindent(24.0f); ImGui::PopID(); shown++;
@@ -4304,7 +4304,7 @@ static void pkgrep_draw(void)
             const DmBank *DB = &g_donor->b[b]; int n = 0; ImGuiTextBuffer evs;
             for (int i = 0; i < DB->nev; i++) {
                 uint32_t id = dm_rd(DB->ev[i].rec, 0);
-                if (dm_rd(DB->ev[i].rec, 4) != 1 || (id >> 16) != g_donor_pkg) continue;
+                if ((id >> 16) != g_donor_pkg) continue;
                 const char *full = dn_event_name(b, id), *dot = strchr(full, '.');
                 evs.appendf("%s%s", n ? ", " : "", dot ? dot + 1 : full);
                 n++;

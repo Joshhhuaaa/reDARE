@@ -42,7 +42,7 @@ static const char* kind_name(uint32_t et){
                 case 12: return "theme"; case 13: return "multitrack"; case 14: return "multilayer"; case 15: return "silence"; }
     return "resource";
 }
-/* every Play and Stop of a donor bank whose id this bank lacks, in donor order; volume cues are
+/* every Play, Stop and StopGo of a donor bank whose id this bank lacks, in donor order; volume cues are
  * the map's own */
 int op_audit(DareProj *p, int b, const DmModel *donor, int db, DareAuditItem2 *out, int cap, int *out_total){
     if(out_total) *out_total=0;
@@ -53,13 +53,13 @@ int op_audit(DareProj *p, int b, const DmModel *donor, int db, DareAuditItem2 *o
     int n=0, total=0;
     for(int i=0;i<S->nev;i++){
         const DmEvent *e=&S->ev[i]; uint32_t t=rd32(e->rec,4), id=rd32(e->rec,0);
-        if(t!=1 && t!=2) continue;
+        if(t!=1 && t!=2 && t!=4) continue;
         total++;
         if(op_ev_by_id(B,id)>=0) continue;
         if(n<cap){ DareAuditItem2 *a=&out[n]; memset(a,0,sizeof *a); a->id=id; a->count=(int)t;
             const char *nm=dp_event_name_hint(p,id,S->name); const char *dot= nm? strchr(nm,'.') : NULL;
             if(dot){ snprintf(a->package,sizeof a->package,"%.*s",(int)(dot-nm),nm); snprintf(a->event,sizeof a->event,"%s",dot+1); }
-            if(t==2 && e->a.kind==DM_REF_EV){ int k=dm_ev_index(S,e->a.uid); if(k>=0) a->target=rd32(S->ev[k].rec,0); }
+            if(t!=1 && e->a.kind==DM_REF_EV){ int k=dm_ev_index(S,e->a.uid); if(k>=0) a->target=rd32(S->ev[k].rec,0); }
             if(t==1 && e->a.kind==DM_REF_RES){ int k=dm_res_index(S,e->a.uid); if(k>=0) snprintf(a->kind,sizeof a->kind,"%s",ctk? kind_name_ct(rd32(S->rs[k].rec,4)) : kind_name(rd32(S->rs[k].rec,4))); } }
         n++;
     }
@@ -319,6 +319,35 @@ int op_import_package(DareProj *p, int b, DmModel *D, int db, uint32_t pkg, int 
     if(out_n) *out_n=n;
     dp_commit(p); return 0;
 }
+/* Replacing a Play removes it, and op_remove_events_in takes every Stop / StopGo naming a removed event with it.
+ * So the references of the events that stay are set aside by Id first, and put on the replacements after. */
+typedef struct { int bank, half; uint32_t ev, id; uint8_t kind; } EvLink;
+static EvLink* links_detach(DareProj *p, int b, const uint32_t *evs, int nev, int *out_n){
+    DmModel *m=dp_model(p); const DmBank *B=&m->b[b]; EvLink *l=NULL; int n=0, cap=0;
+    for(int ob=0;ob<m->nb;ob++){ if(ob!=b && B->type!=1) continue;   /* another bank only names events of fix */
+        const uint8_t kind= ob==b? DM_REF_EV : DM_REF_FIXEV;
+        for(int i=0;i<m->b[ob].nev;i++){ DmEvent *e=&m->b[ob].ev[i]; DmRef *rf[2]={&e->a,&e->b};
+            if(ob==b && u32in(evs,nev,e->uid)) continue;
+            for(int h=0;h<2;h++){ if(rf[h]->kind!=kind || !u32in(evs,nev,rf[h]->uid)) continue;
+                int k=dm_ev_index(B,rf[h]->uid); if(k<0) continue;
+                if(n==cap){ cap= cap? cap*2 : 16; l=(EvLink*)realloc(l,sizeof(EvLink)*(size_t)cap); }
+                dp_touch(p,ob);
+                l[n].bank=ob; l[n].half=h; l[n].ev=e->uid; l[n].kind=kind; l[n].id=rd32(B->ev[k].rec,0); n++;
+                rf[h]->kind=DM_REF_RAW; rf[h]->uid=0; } } }
+    *out_n=n; return l;
+}
+/* an event whose Play did not come back goes, as it would have with that Play; returns how many. Frees l. */
+static int links_attach(DareProj *p, int b, EvLink *l, int n){
+    DmModel *m=dp_model(p); int gone=0;
+    for(int i=0;i<n;i++){ DmBank *B=&m->b[b], *O=&m->b[l[i].bank];
+        int e=dm_ev_index(O,l[i].ev); if(e<0) continue;   /* its other half already took it */
+        int k=op_ev_by_id(B,l[i].id);
+        if(k<0 || rd32(B->ev[k].rec,4)!=1){
+            dare_log(DARE_LOG_INFO,"replace: event 0x%08x of %s removed: 0x%08x, which it acts on, has no replacement\n",rd32(O->ev[e].rec,0),O->name,l[i].id);
+            dm_del_event(O,e); gone++; continue; }
+        DmRef *r= l[i].half? &O->ev[e].b : &O->ev[e].a; r->kind=l[i].kind; r->uid=B->ev[k].uid; }
+    free(l); return gone;
+}
 int op_replace_event(DareProj *p, int b, uint32_t ev, DmModel *D, int db, uint32_t donor_id, int *out_removed){
     if(op_ct_refuse(p) || op_donor_fit(p,D)) return 1;
     if(out_removed) *out_removed=0;
@@ -327,13 +356,15 @@ int op_replace_event(DareProj *p, int b, uint32_t ev, DmModel *D, int db, uint32
     if(op_ev_by_id(&D->b[db],donor_id)<0) return op_fail("the source map has no event 0x%08x",donor_id);
     uint32_t id=rd32(e->rec,0);
     dp_step(p,"Replace event");
+    int nlk=0; EvLink *lk=links_detach(p,b,&ev,1,&nlk);
     int nev=0,nres=0; op_remove_events_in(p,b,&ev,1,1,&nev,&nres);
-    if(op_graft_in(p,b,D,db,&donor_id,1,&donor_id,&id,1,NULL)){ char m2[600]; snprintf(m2,sizeof m2,"%s",op_error()); dp_cancel(p); return op_fail("%s",m2); }
+    if(op_graft_in(p,b,D,db,&donor_id,1,&donor_id,&id,1,NULL)){ char m2[600]; snprintf(m2,sizeof m2,"%s",op_error()); free(lk); dp_cancel(p); return op_fail("%s",m2); }
+    links_attach(p,b,lk,nlk);
     if(out_removed) *out_removed=nres;
     dp_commit(p); return 0;
 }
 /* a whole package: this bank's events and resources of it go (refused while another package
- * reaches one), and the donor's Play events of it come in with what they reach */
+ * reaches one), and every event the donor has in it comes in with what it reaches */
 int op_replace_package(DareProj *p, int b, DmModel *D, int db, uint32_t pkg, DarePackageReplace2 *out){
     if(op_ct_refuse(p) || op_donor_fit(p,D)) return 1;
     if(out) memset(out,0,sizeof *out);
@@ -341,8 +372,8 @@ int op_replace_package(DareProj *p, int b, DmModel *D, int db, uint32_t pkg, Dar
     if(!D || db<0 || db>=D->nb) return op_fail("no source map");
     const DmBank *S=&D->b[db];
     uint32_t *dids=(uint32_t*)malloc(sizeof(uint32_t)*(size_t)(S->nev+1)); int nd=0;
-    for(int i=0;i<S->nev;i++) if(rd32(S->ev[i].rec,4)==1 && (rd32(S->ev[i].rec,0)>>16)==pkg) dids[nd++]=rd32(S->ev[i].rec,0);
-    if(!nd){ free(dids); return op_fail("the source map %s has no Play events in package 0x%04x",S->name,pkg); }
+    for(int i=0;i<S->nev;i++) if((rd32(S->ev[i].rec,0)>>16)==pkg) dids[nd++]=rd32(S->ev[i].rec,0);
+    if(!nd){ free(dids); return op_fail("the source map %s has no events in package 0x%04x",S->name,pkg); }
     /* the package's resources must not be reached from outside it */
     for(int i=0;i<B->nev;i++){ const DmEvent *e=&B->ev[i]; if((rd32(e->rec,0)>>16)==pkg || e->a.kind!=DM_REF_RES) continue;
         int t=dm_res_index(B,e->a.uid); if(t>=0 && (rd32(B->rs[t].rec,0)>>16)==pkg){ free(dids); return op_fail("resource 0x%08x is played by an event of another package; replace that package too or unhook it first",rd32(B->rs[t].rec,0)); } }
@@ -353,6 +384,7 @@ int op_replace_package(DareProj *p, int b, DmModel *D, int db, uint32_t pkg, Dar
     DarePackageReplace2 st; memset(&st,0,sizeof st);
     uint32_t *evs=(uint32_t*)malloc(sizeof(uint32_t)*(size_t)(B->nev+1)); int ne=0;
     for(int i=0;i<B->nev;i++) if((rd32(B->ev[i].rec,0)>>16)==pkg) evs[ne++]=B->ev[i].uid;
+    int nlk=0; EvLink *lk=links_detach(p,b,evs,ne,&nlk);
     int nev=0,nres=0; if(ne) op_remove_events_in(p,b,evs,ne,0,&nev,&nres); free(evs);
     B=&dp_model(p)->b[b];
     uint32_t *ru=(uint32_t*)malloc(sizeof(uint32_t)*(size_t)(B->nrs+1)); int nr=0;
@@ -360,7 +392,8 @@ int op_replace_package(DareProj *p, int b, DmModel *D, int db, uint32_t pkg, Dar
     for(int k=0;k<nr;k++) dm_del_res(B,dm_res_index(B,ru[k]));
     free(ru);
     st.events_removed=nev; st.resources_removed=nr;
-    if(op_graft_in(p,b,D,db,dids,nd,NULL,NULL,0,NULL)){ char m2[600]; snprintf(m2,sizeof m2,"%s",op_error()); free(dids); dp_cancel(p); return op_fail("%s",m2); }
+    if(op_graft_in(p,b,D,db,dids,nd,NULL,NULL,0,NULL)){ char m2[600]; snprintf(m2,sizeof m2,"%s",op_error()); free(dids); free(lk); dp_cancel(p); return op_fail("%s",m2); }
+    st.events_removed+=links_attach(p,b,lk,nlk);
     st.events_grafted=nd; free(dids);
     if(out) *out=st;
     dp_commit(p); return 0;
